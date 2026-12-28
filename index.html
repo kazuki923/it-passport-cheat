@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ITパスポート 試験対策チートブック</title>
+  <style>
+    :root {
+      --bg: #faf8f3;
+      --surface: #ffffff;
+      --border: #e4dfd4;
+      --text: #222428;
+      --muted: #666a73;
+      --accent: #244b6e;
+      --accent-soft: #edf3f8;
+      --trap-bg: #fff8eb;
+      --trap-border: #e8b85b;
+      --ok: #1f7a53;
+      --ok-bg: #e7f5ee;
+      --warn: #b4690e;
+      --warn-bg: #fef3dc;
+      --ng: #b83232;
+      --ng-bg: #fdeaea;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      line-height: 1.6;
+      padding-bottom: 48px;
+    }
+
+    /* 上部固定コントロールエリア */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 248, 243, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+
+    .header-inner {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .app-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .stats-text {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* 検索窓 */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 38px 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      font-size: 16px; /* iOSで自動ズームを防ぐ */
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    /* 理解度フィルタ */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .filter-btn {
+      flex: 1;
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* カテゴリ選択タブ */
+    .category-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .category-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-tab {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cat-tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* メインリスト */
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .result-count {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 10px 2px;
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* 用語カード */
+    .term-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: box-shadow 0.15s;
+    }
+
+    .term-card.open {
+      border-color: #c8c1b2;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 12px 12px 14px;
+      min-height: 60px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .term-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chevron {
+      font-size: 11px;
+      color: var(--muted);
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    .term-card.open .chevron {
+      transform: rotate(90deg);
+      color: var(--accent);
+    }
+
+    .term-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    /* 理解度ボタン（◎ / △ / ×） */
+    .status-group {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .status-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fcfbf8;
+      color: #8a8e96;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s;
+    }
+
+    .status-btn[data-val="ok"].selected {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .status-btn[data-val="warn"].selected {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: var(--warn);
+    }
+
+    .status-btn[data-val="ng"].selected {
+      background: var(--ng-bg);
+      color: var(--ng);
+      border-color: var(--ng);
+    }
+
+    /* カード展開中身 */
+    .card-body {
+      display: none;
+      padding: 4px 14px 16px;
+      border-top: 1px solid #f0ece3;
+    }
+
+    .term-card.open .card-body {
+      display: block;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      margin: 12px 0 4px;
+    }
+
+    .summary-text {
+      font-size: 15px;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .trap-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--trap-bg);
+      border-left: 3px solid var(--trap-border);
+      border-radius: 6px;
+      font-size: 14px;
+      color: #4a3810;
+    }
+
+    .trap-title {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #9a6507;
+      margin-bottom: 2px;
+    }
+
+    /* 比較ミニ表 */
+    .compare-wrap {
+      margin-top: 14px;
+    }
+
+    .compare-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: #fdfcf9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    .compare-table th {
+      background: #f3efe6;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* 図解アニメボタン */
+    .movie-btn {
+      margin-top: 14px;
+      width: 100%;
+      height: 46px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .movie-btn:active {
+      background: #dce8f2;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(18, 22, 28, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      height: 82vh;
+      max-height: 680px;
+      background: var(--surface);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .modal-close {
+      height: 36px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-frame-wrap {
+      flex: 1;
+      width: 100%;
+      background: #f9f8f4;
+    }
+
+    .modal-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="title-row">
+        <h1 class="app-title">ITパスポート チートブック</h1>
+        <span class="stats-text" id="statsText">読み込み中...</span>
+      </div>
+
+      <div class="search-wrap">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="用語・キーワードで検索（例：SLA、正規化）"
+          autocomplete="off"
+        />
+        <button type="button" id="searchClear" class="search-clear" aria-label="検索をクリア">×</button>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="理解度フィルタ">
+        <button type="button" class="filter-btn active" data-filter="all">すべて</button>
+        <button type="button" class="filter-btn" data-filter="unset">未</button>
+        <button type="button" class="filter-btn" data-filter="warn">△</button>
+        <button type="button" class="filter-btn" data-filter="ng">×</button>
+      </div>
+
+      <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="カテゴリ選択"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <p class="result-count" id="resultCount"></p>
+    <div class="card-list" id="cardList"></div>
+  </main>
+
+  <!-- 図解アニメモーダル -->
+  <div class="modal-backdrop" id="movieModal" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-bar">
+        <h2 class="modal-title" id="modalTitle">図解アニメ</h2>
+        <button type="button" class="modal-close" id="modalCloseBtn">閉じる ✕</button>
+      </div>
+      <div class="modal-frame-wrap" id="modalFrameWrap"></div>
+    </div>
+  </div>
+
+  <script src="data/terms.js"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = "it_passport_cheat_progress_v1";
+      const terms = Array.isArray(window.TERMS_DATA) ? window.TERMS_DATA : [];
+
+      let progress = loadProgress();
+      let currentFilter = "all";
+      let currentCategory = "すべて";
+      let searchQuery = "";
+      const openCards = new Set();
+
+      const searchInput = document.getElementById("searchInput");
+      const searchClear = document.getElementById("searchClear");
+      const categoryTabs = document.getElementById("categoryTabs");
+      const cardList = document.getElementById("cardList");
+      const resultCount = document.getElementById("resultCount");
+      const statsText = document.getElementById("statsText");
+      const movieModal = document.getElementById("movieModal");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalFrameWrap = document.getElementById("modalFrameWrap");
+      const modalCloseBtn = document.getElementById("modalCloseBtn");
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        } catch (e) {
+          // localStorageが使えない環境でもエラーにしない
+        }
+      }
+
+      function updateStats() {
+        let ok = 0, warn = 0, ng = 0;
+        terms.forEach((t) => {
+          const st = progress[t.id];
+          if (st === "ok") ok++;
+          else if (st === "warn") warn++;
+          else if (st === "ng") ng++;
+        });
+        statsText.textContent = `全${terms.length}語 ｜ ◎${ok} △${warn} ×${ng}`;
+      }
+
+      function renderCategoryTabs() {
+        const categories = ["すべて", ...new Set(terms.map((t) => t.category))];
+        categoryTabs.innerHTML = "";
+        categories.forEach((cat) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-tab" + (cat === currentCategory ? " active" : "");
+          btn.textContent = cat;
+          btn.addEventListener("click", () => {
+            currentCategory = cat;
+            renderCategoryTabs();
+            renderCards();
+          });
+          categoryTabs.appendChild(btn);
+        });
+      }
+
+      function matchesFilter(term) {
+        const st = progress[term.id] || "unset";
+        if (currentFilter === "unset" && st !== "unset") return false;
+        if (currentFilter === "warn" && st !== "warn") return false;
+        if (currentFilter === "ng" && st !== "ng") return false;
+
+        if (currentCategory !== "すべて" && term.category !== currentCategory) {
+          return false;
+        }
+
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          const haystack = [
+            term.term,
+            term.reading || "",
+            term.summary,
+            term.trap
+          ].join(" ").toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+
+        return true;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function buildCompareHtml(compare) {
+        if (!compare) return "";
+        const headers = compare.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+        const rows = compare.rows
+          .map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`)
+          .join("");
+        return `
+          <div class="compare-wrap">
+            <div class="compare-title">${escapeHtml(compare.title)}</div>
+            <table class="compare-table">
+              <thead><tr>${headers}</tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderCards() {
+        const filtered = terms.filter(matchesFilter);
+        resultCount.textContent = `表示中：${filtered.length}件`;
+        cardList.innerHTML = "";
+
+        if (filtered.length === 0) {
+          cardList.innerHTML = `<div class="empty-state">条件に合う用語が見つかりませんでした。</div>`;
+          return;
+        }
+
+        filtered.forEach((item) => {
+          const st = progress[item.id] || "";
+          const isOpen = openCards.has(item.id);
+
+          const card = document.createElement("article");
+          card.className = "term-card" + (isOpen ? " open" : "");
+
+          card.innerHTML = `
+            <div class="card-header" role="button" tabindex="0" aria-expanded="${isOpen}">
+              <div class="term-title-wrap">
+                <span class="chevron">▶</span>
+                <span class="term-name">${escapeHtml(item.term)}</span>
+              </div>
+              <div class="status-group">
+                <button type="button" class="status-btn ${st === "ok" ? "selected" : ""}" data-val="ok" aria-label="理解した">◎</button>
+                <button type="button" class="status-btn ${st === "warn" ? "selected" : ""}" data-val="warn" aria-label="あいまい">△</button>
+                <button type="button" class="status-btn ${st === "ng" ? "selected" : ""}" data-val="ng" aria-label="苦手">×</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="section-label">ひとこと定義</div>
+              <p class="summary-text">${escapeHtml(item.summary)}</p>
+              <div class="trap-box">
+                <span class="trap-title">混同・ひっかけ注意</span>
+                ${escapeHtml(item.trap)}
+              </div>
+              ${buildCompareHtml(item.compare)}
+              ${item.movie ? `<button type="button" class="movie-btn">▶ 図解アニメを見る</button>` : ""}
+            </div>
+          `;
+
+          const header = card.querySelector(".card-header");
+          const toggleCard = () => {
+            if (openCards.has(item.id)) {
+              openCards.delete(item.id);
+              card.classList.remove("open");
+              header.setAttribute("aria-expanded", "false");
+            } else {
+              openCards.add(item.id);
+              card.classList.add("open");
+              header.setAttribute("aria-expanded", "true");
+            }
+          };
+
+          header.addEventListener("click", toggleCard);
+          header.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleCard();
+            }
+          });
+
+          card.querySelectorAll(".status-btn").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              const val = btn.dataset.val;
+              if (progress[item.id] === val) {
+                delete progress[item.id];
+              } else {
+                progress[item.id] = val;
+              }
+              saveProgress();
+              updateStats();
+              renderCards();
+            });
+          });
+
+          const movieBtn = card.querySelector(".movie-btn");
+          if (movieBtn) {
+            movieBtn.addEventListener("click", () => openMovieModal(item.term, item.movie));
+          }
+
+          cardList.appendChild(card);
+        });
+      }
+
+      function openMovieModal(title, moviePath) {
+        modalTitle.textContent = title;
+        modalFrameWrap.innerHTML = "";
+        const iframe = document.createElement("iframe");
+        iframe.src = moviePath;
+        iframe.title = title + " 図解アニメ";
+        modalFrameWrap.appendChild(iframe);
+        movieModal.classList.add("open");
+        movieModal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeMovieModal() {
+        movieModal.classList.remove("open");
+        movieModal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        // iframeを破棄してメモリを軽く保つ
+        const iframe = modalFrameWrap.querySelector("iframe");
+        if (iframe) {
+          iframe.src = "about:blank";
+        }
+        modalFrameWrap.innerHTML = "";
+      }
+
+      modalCloseBtn.addEventListener("click", closeMovieModal);
+      movieModal.addEventListener("click", (e) => {
+        if (e.target === movieModal) closeMovieModal();
+      });
+
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentFilter = btn.dataset.filter;
+          document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderCards();
+        });
+      });
+
+      searchInput.addEventListener("input", () => {
+        searchQuery = searchInput.value.trim();
+        searchClear.classList.toggle("visible", searchQuery.length > 0);
+        renderCards();
+      });
+
+      searchClear.addEventListener("click", () => {
+        searchInput.value = "";
+        searchQuery = "";
+        searchClear.classList.remove("visible");
+        renderCards();
+        searchInput.focus();
+      });
+
+      updateStats();
+      renderCategoryTabs();
+      renderCards();
+    })();
+  </script>
+</body>
+</html>
